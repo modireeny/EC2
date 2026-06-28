@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen Blanc #2 — Naturalisation Française</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue:#1a3a6b;--blue-mid:#2d5fa3;--blue-light:#e8f0fb;--blue-pale:#f4f8ff;
+  --red:#c0392b;--green:#1e7a4a;--green-light:#eaf5ee;
+  --amber:#b05c00;--amber-light:#fef4e6;
+  --purple:#4a2d8f;--purple-light:#f0ecfc;
+  --teal:#0d5c52;--teal-light:#e4f4f1;
+  --coral:#9b3220;--coral-light:#fbeae7;
+  --gold:#c9a227;
+  --text:#0f1923;--text-muted:#5a6878;
+  --border:#dde4ef;--bg:#f7f9fd;--white:#ffffff;
+  --radius:10px;--radius-lg:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Source Serif 4',Georgia,serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6;}
+
+/* TOP BAR */
+.top-bar{background:var(--blue);color:#fff;padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100;}
+.top-bar-left{display:flex;align-items:center;gap:14px;}
+.flag{display:flex;gap:3px;}
+.flag span{width:14px;height:20px;border-radius:2px;display:block;}
+.f-blue{background:#002395;}.f-white{background:#fff;}.f-red{background:#ED2939;}
+.top-title{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;letter-spacing:.02em;}
+.top-sub{font-size:12px;opacity:.7;font-family:'Syne',sans-serif;}
+.timer-wrap{text-align:center;}
+.timer{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;letter-spacing:.08em;transition:color .3s;}
+.timer.urgent{color:#ff6b6b;animation:pulse 1s infinite;}
+.timer.normal{color:#ffd066;}
+.timer-label{font-size:10px;opacity:.7;font-family:'Syne',sans-serif;letter-spacing:.06em;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.5;}}
+
+/* LAYOUT */
+.container{max-width:800px;margin:0 auto;padding:2rem 1.5rem 5rem;}
+
+/* PROGRESS */
+.progress-row{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem;}
+.progress-bar{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--blue-mid),var(--gold));border-radius:3px;transition:width .4s cubic-bezier(.4,0,.2,1);}
+.progress-text{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--blue);white-space:nowrap;}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem;}
+.stat{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:12px;text-align:center;}
+.stat-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--blue);}
+.stat-lbl{font-size:11px;color:var(--text-muted);margin-top:2px;font-family:'Syne',sans-serif;text-transform:uppercase;letter-spacing:.06em;}
+
+/* Q NAV DOTS */
+.q-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1.5rem;}
+.q-dot{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--border);background:var(--white);font-family:'Syne',sans-serif;font-size:10px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-muted);transition:all .15s;}
+.q-dot:hover{border-color:var(--blue-mid);color:var(--blue);}
+.q-dot.active{border-color:var(--blue);background:var(--blue);color:#fff;}
+.q-dot.answered{border-color:var(--blue-mid);background:var(--blue-light);color:var(--blue);}
+.q-dot.correct-dot{border-color:var(--green);background:var(--green-light);color:var(--green);}
+.q-dot.wrong-dot{border-color:var(--red);background:#fdecea;color:var(--red);}
+.q-dot.case-dot{font-size:8px;}
+
+/* SECTION LABEL */
+.section-label{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);margin-bottom:.75rem;display:flex;align-items:center;gap:8px;}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* Q CARD */
+.q-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2rem;margin-bottom:1.5rem;box-shadow:0 2px 12px rgba(26,58,107,.06);animation:fadeUp .3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+
+/* CASE STUDY BANNER */
+.case-banner{background:linear-gradient(135deg,#1a3a6b 0%,#2d5fa3 100%);border-radius:var(--radius) var(--radius) 0 0;margin:-2rem -2rem 1.5rem;padding:1.25rem 2rem;color:#fff;}
+.case-tag{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;opacity:.7;margin-bottom:4px;}
+.case-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:.5rem;}
+.case-scenario{font-size:13.5px;line-height:1.6;opacity:.92;font-style:italic;}
+
+.theme-pill{display:inline-flex;align-items:center;gap:6px;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:4px 12px;border-radius:20px;margin-bottom:1rem;}
+.q-num{font-family:'Syne',sans-serif;font-size:12px;color:var(--text-muted);margin-bottom:8px;}
+.q-text{font-size:17px;font-weight:600;color:var(--text);line-height:1.5;margin-bottom:1.5rem;}
+
+/* OPTIONS */
+.options{display:flex;flex-direction:column;gap:10px;}
+.opt{display:flex;align-items:flex-start;gap:12px;padding:13px 16px;border:1.5px solid var(--border);border-radius:var(--radius);cursor:pointer;transition:all .18s ease;background:var(--white);user-select:none;}
+.opt:hover:not(.locked){border-color:var(--blue-mid);background:var(--blue-pale);transform:translateX(3px);}
+.opt.selected:not(.locked){border-color:var(--blue-mid);background:var(--blue-light);}
+.opt.correct{border-color:var(--green);background:var(--green-light);}
+.opt.wrong{border-color:var(--red);background:#fdecea;}
+.opt.show-correct{border-color:var(--green);background:var(--green-light);}
+.opt.locked{cursor:default;}
+.opt-letter{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;flex-shrink:0;color:var(--text-muted);background:var(--bg);transition:all .18s;}
+.opt.selected:not(.locked) .opt-letter{background:var(--blue-mid);color:#fff;border-color:var(--blue-mid);}
+.opt.correct .opt-letter{background:var(--green);color:#fff;border-color:var(--green);}
+.opt.wrong .opt-letter{background:var(--red);color:#fff;border-color:var(--red);}
+.opt.show-correct .opt-letter{background:var(--green);color:#fff;border-color:var(--green);}
+.opt-text{font-size:14.5px;color:var(--text);line-height:1.45;padding-top:3px;}
+
+/* FEEDBACK */
+.feedback{margin-top:1.25rem;padding:12px 16px;border-radius:var(--radius);font-size:14px;line-height:1.55;display:none;border-left:4px solid;}
+.feedback.show{display:block;animation:fadeIn .25s ease;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.feedback.fb-correct{background:var(--green-light);border-color:var(--green);color:#145232;}
+.feedback.fb-wrong{background:#fdecea;border-color:var(--red);color:#7a1c1c;}
+
+/* NAV */
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+.btn{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;padding:10px 22px;border-radius:var(--radius);border:1.5px solid var(--border);background:var(--white);color:var(--text);cursor:pointer;transition:all .15s;letter-spacing:.03em;}
+.btn:hover{background:var(--blue-pale);border-color:var(--blue-mid);color:var(--blue);}
+.btn:active{transform:scale(.97);}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none;}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;}
+.btn.primary:hover{background:var(--blue-mid);border-color:var(--blue-mid);}
+.btn.success{background:var(--green);border-color:var(--green);color:#fff;}
+.btn.success:hover{background:#155c37;}
+
+/* RESULTS */
+.results{animation:fadeUp .4s ease;}
+.results-header{background:var(--blue);color:#fff;border-radius:var(--radius-lg);padding:2.5rem 2rem;text-align:center;margin-bottom:1.5rem;}
+.score-ring{width:120px;height:120px;border-radius:50%;border:6px solid rgba(255,255,255,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 1rem;background:rgba(255,255,255,.1);}
+.score-num{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:#ffd066;}
+.score-denom{font-family:'Syne',sans-serif;font-size:13px;opacity:.7;}
+.results-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:4px;}
+.results-sub{font-size:14px;opacity:.8;}
+.theme-scores{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:1.5rem;}
+.theme-score-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:12px;}
+.ts-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.ts-info{flex:1;}
+.ts-name{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);}
+.ts-score{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--text);}
+.ts-bar{height:4px;background:var(--border);border-radius:2px;margin-top:4px;overflow:hidden;}
+.ts-fill{height:100%;border-radius:2px;}
+.review-section h3{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:1rem;margin-top:1.5rem;}
+.review-item{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:8px;border-left:4px solid var(--border);}
+.review-item.r-correct{border-left-color:var(--green);}
+.review-item.r-wrong{border-left-color:var(--red);}
+.review-q{font-size:13.5px;font-weight:600;color:var(--text);margin-bottom:6px;}
+.review-a{font-size:12.5px;}
+.ra-correct{color:var(--green);font-weight:600;}
+.ra-wrong{color:var(--red);}
+.restart-row{text-align:center;margin-top:2rem;}
+
+/* TIME UP MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:999;animation:fadeIn .2s ease;}
+.modal{background:var(--white);border-radius:var(--radius-lg);padding:2.5rem 2rem;text-align:center;max-width:380px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.2);}
+.modal h2{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--blue);margin-bottom:.75rem;}
+.modal p{font-size:15px;color:var(--text-muted);margin-bottom:1.5rem;line-height:1.6;}
+.modal-icon{font-size:48px;margin-bottom:1rem;}
+
+@media(max-width:580px){
+  .stats{grid-template-columns:repeat(2,1fr);}
+  .theme-scores{grid-template-columns:1fr;}
+  .top-bar{padding:0 1rem;}
+  .container{padding:1.25rem 1rem 4rem;}
+  .q-card{padding:1.25rem;}
+  .case-banner{margin:-1.25rem -1.25rem 1.25rem;padding:1rem 1.25rem;}
+}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="top-bar-left">
+    <div class="flag"><span class="f-blue"></span><span class="f-white"></span><span class="f-red"></span></div>
+    <div>
+      <div class="top-title">Examen Blanc #2 — Naturalisation</div>
+      <div class="top-sub">Formation civique · 40 questions · 45 minutes</div>
+    </div>
+  </div>
+  <div class="timer-wrap">
+    <div class="timer normal" id="timer">45:00</div>
+    <div class="timer-label">TEMPS RESTANT</div>
+  </div>
+</div>
+
+<div class="container" id="app"></div>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────────────────────
+const RAW = [
+
+  // ── CASE STUDIES (12) ────────────────────────────────────
+
+  {
+    type:'case',
+    persona:'M. Karim Benali',
+    scenario:"M. Karim Benali est marié depuis 3 ans à une ressortissante française. Il travaille comme technicien depuis son arrivée en France et paie ses impôts régulièrement. Il vient de recevoir sa convocation pour l'entretien de naturalisation.",
+    theme:'Cas pratique',color:'#1a3a6b',bg:'#e8f0fb',
+    q:"M. Benali souhaite savoir ce que la France attend de lui en tant que futur citoyen. Quelle affirmation résume le mieux ses obligations ?",
+    options:[
+      "Parler français couramment, respecter les lois, et adhérer aux valeurs de la République",
+      "Avoir un emploi stable, parler français et être marié à un(e) Français(e)",
+      "Respecter les lois uniquement, la langue et les valeurs étant secondaires",
+      "Déclarer ses revenus et ne pas avoir de casier judiciaire"
+    ],
+    correct:0,
+    explanation:"La naturalisation exige l'assimilation à la communauté française : maîtrise du français, respect des lois, et adhésion sincère aux valeurs de la République (laïcité, égalité, fraternité). Le mariage ou l'emploi sont des éléments favorables mais non suffisants seuls."
+  },
+  {
+    type:'case',
+    persona:'Mme Fatou Diallo',
+    scenario:"Mme Fatou Diallo, d'origine sénégalaise, vit en France depuis 8 ans. Elle est veuve et élève seule ses deux enfants. Elle pratique sa religion à la maison et porte le voile dans la rue. Elle travaille comme auxiliaire de vie dans une maison de retraite publique.",
+    theme:'Cas pratique',color:'#1a3a6b',bg:'#e8f0fb',
+    q:"Au travail, dans son établissement public, Mme Diallo souhaite continuer à porter son voile. Quelle est la règle qui s'applique ?",
+    options:[
+      "Elle peut le porter librement, la loi protège la liberté religieuse au travail",
+      "Elle doit respecter le principe de neutralité : dans l'exercice de ses fonctions, elle ne peut pas porter de signe religieux visible",
+      "Elle peut le porter uniquement dans les espaces non ouverts au public",
+      "La règle dépend du règlement intérieur de chaque établissement"
+    ],
+    correct:1,
+    explanation:"Les agents du service public sont soumis au principe de neutralité religieuse. Ils ne peuvent pas porter de signes religieux dans l'exercice de leurs fonctions, même si leur employeur est une maison de retraite publique."
+  },
+  {
+    type:'case',
+    persona:'M. Andrei Popescu',
+    scenario:"M. Andrei Popescu est ressortissant roumain (donc citoyen européen) et réside légalement en France depuis 6 ans. Il parle bien français, a un emploi, et s'intéresse à la vie politique française. Les élections municipales approchent.",
+    theme:'Cas pratique',color:'#1a3a6b',bg:'#e8f0fb',
+    q:"M. Popescu demande s'il peut voter aux élections municipales. Quelle réponse est correcte ?",
+    options:[
+      "Non, seuls les citoyens français peuvent voter, quelle que soit l'élection",
+      "Oui, il peut voter aux élections municipales et européennes en tant que citoyen de l'UE résidant en France",
+      "Oui, il peut voter à toutes les élections après 5 ans de résidence",
+      "Non, il doit d'abord obtenir un titre de séjour de 10 ans"
+    ],
+    correct:1,
+    explanation:"En tant que citoyen européen résidant en France, M. Popescu peut voter et se présenter aux élections municipales et européennes. Il ne peut pas participer aux élections nationales (présidentielle, législatives), réservées aux citoyens français."
+  },
+  {
+    type:'case',
+    persona:'Mme Amina Chaoui',
+    scenario:"Mme Amina Chaoui vient de donner naissance à son premier enfant à la maternité de Lyon. Son mari et elle sont tous deux résidents étrangers en situation régulière. Ils ne savent pas quelles démarches effectuer.",
+    theme:'Cas pratique',color:'#1a3a6b',bg:'#e8f0fb',
+    q:"Quelle est la première démarche obligatoire que Mme et M. Chaoui doivent accomplir après la naissance ?",
+    options:[
+      "Inscrire l'enfant à la sécurité sociale dans les 30 jours",
+      "Déclarer la naissance à la mairie dans les 5 jours suivant l'accouchement",
+      "Déposer une demande de titre de séjour pour l'enfant",
+      "Informer la préfecture de la naissance dans les 8 jours"
+    ],
+    correct:1,
+    explanation:"La déclaration de naissance est obligatoire et doit être effectuée à la mairie du lieu de naissance dans les 5 jours suivant l'accouchement. C'est la première démarche, quelle que soit la nationalité des parents."
+  },
+  {
+    type:'case',
+    persona:'M. Youssef El Mansouri',
+    scenario:"M. Youssef El Mansouri, marocain, habite en France depuis 5 ans. Il est en union libre avec sa compagne française. Il souhaite se marier avec elle mais aussi avec une autre femme restée au Maroc, où la polygamie est légalement permise.",
+    theme:'Cas pratique',color:'#1a3a6b',bg:'#e8f0fb',
+    q:"M. El Mansouri peut-il être légalement marié à deux femmes simultanément en France ?",
+    options:[
+      "Oui, si le mariage avec la deuxième femme a été contracté à l'étranger selon les lois de ce pays",
+      "Non, la polygamie est interdite en France et constitue le délit de bigamie, indépendamment du droit étranger",
+      "Oui, à condition que les deux femmes y consentent et que cela ne génère pas de conflit",
+      "Cela dépend de la convention bilatérale entre la France et le Maroc"
+    ],
+    correct:1,
+    explanation:"La polygamie est absolument interdite en France. Contracter un mariage alors qu'on est déjà marié constitue le délit de bigamie. La loi étrangère ne peut pas être invoquée pour contourner cette interdiction en France."
+  },
+  {
+    type:'case',
+    persona:'Mme Svetlana Ivanova',
+    scenario:"Mme Svetlana Ivanova, d'origine ukrainienne, est victime de violences conjugales répétées de la part de son mari. Elle a peur de porter plainte car son titre de séjour est lié à son mariage et elle craint d'être expulsée.",
+    theme:'Cas pratique',color:'#1a3a6b',bg:'#e8f0fb',
+    q:"Que peut faire Mme Ivanova pour obtenir de l'aide et se protéger ?",
+    options:[
+      "Elle ne peut rien faire sans risquer son titre de séjour, elle doit rester dans sa situation",
+      "Elle peut appeler le 3919, porter plainte et bénéficier d'une protection légale ; son titre de séjour peut être maintenu même après séparation",
+      "Elle peut uniquement saisir les services sociaux mais pas la police sans risque d'expulsion",
+      "Elle doit d'abord obtenir le divorce avant de pouvoir porter plainte"
+    ],
+    correct:1,
+    explanation:"Le 3919 est le numéro national d'aide aux victimes de violences. Les victimes étrangères peuvent porter plainte et bénéficier d'une protection. Le titre de séjour lié au mariage peut être maintenu ou renouvelé en cas de violences conjugales avérées."
+  },
+  {
+    type:'case',
+    persona:'M. Ibrahim Traoré',
+    scenario:"M. Ibrahim Traoré est convoqué comme juré d'assises pour un procès qui durera 5 jours. Il est employé dans une PME et craint que son employeur refuse de lui accorder ces jours d'absence.",
+    theme:'Cas pratique',color:'#1a3a6b',bg:'#e8f0fb',
+    q:"Quelle est la situation réelle de M. Traoré face à cette convocation ?",
+    options:[
+      "Il peut décliner l'invitation : être juré est volontaire en France",
+      "Il est obligé d'y aller ; son employeur doit lui accorder l'absence et lui maintenir sa rémunération",
+      "Il peut décliner si son employeur s'y oppose, car le travail prime",
+      "Il n'est convoqué qu'à titre consultatif et peut se désister à tout moment"
+    ],
+    correct:1,
+    explanation:"Être juré d'assises est un devoir civique obligatoire. L'employeur est légalement tenu d'accorder l'absence. Le juré reçoit une indemnité de l'État. Refuser sans motif légitime est passible d'une amende."
+  },
+  {
+    type:'case',
+    persona:'Mme Priya Sharma',
+    scenario:"Mme Priya Sharma a été licenciée de son emploi il y a 3 semaines. Elle travaillait depuis 10 mois pour son entreprise. Elle souhaite savoir si elle peut toucher des allocations chômage.",
+    theme:'Cas pratique',color:'#1a3a6b',bg:'#e8f0fb',
+    q:"Mme Sharma peut-elle bénéficier des allocations chômage ?",
+    options:[
+      "Oui, immédiatement, tout salarié licencié y a droit sans condition de durée",
+      "Non, il faut avoir travaillé au moins 2 ans chez le même employeur",
+      "Oui, car elle a cotisé au moins 6 mois sur les 24 derniers mois, ce qui est la condition minimale",
+      "Non, car elle n'a pas encore 12 mois d'ancienneté dans l'entreprise"
+    ],
+    correct:2,
+    explanation:"Pour bénéficier de l'ARE (allocation de retour à l'emploi), il faut avoir travaillé au moins 6 mois (130 jours) sur les 24 derniers mois. Avec 10 mois de travail, Mme Sharma remplit cette condition, à condition d'avoir été licenciée involontairement et de s'inscrire à France Travail."
+  },
+  {
+    type:'case',
+    persona:'M. Tarek Mansour',
+    scenario:"M. Tarek Mansour est parent d'un enfant de 7 ans. Il souhaite l'instruire à domicile pour des raisons religieuses, estimant que l'école publique est contraire à ses valeurs.",
+    theme:'Cas pratique',color:'#1a3a6b',bg:'#e8f0fb',
+    q:"M. Mansour peut-il retirer son enfant de l'école au nom de ses convictions religieuses ?",
+    options:[
+      "Oui, la liberté de conscience lui permet de choisir le mode d'instruction de son enfant",
+      "Non, l'instruction à domicile est totalement interdite en France depuis 2019",
+      "L'instruction à domicile est possible sous conditions strictes (autorisation, contrôle de l'État) mais ne peut pas se fonder uniquement sur des motifs religieux",
+      "Oui, mais uniquement si son enfant est inscrit dans une école privée sous contrat"
+    ],
+    correct:2,
+    explanation:"Depuis la loi de 2021, l'instruction en famille est soumise à autorisation préalable et contrôle académique. Elle ne peut pas être accordée pour des motifs purement religieux ou idéologiques. L'intérêt supérieur de l'enfant prime."
+  },
+  {
+    type:'case',
+    persona:'Mme Olga Petrov',
+    scenario:"Mme Olga Petrov, infirmière dans un hôpital public, a un patient qui refuse d'être soigné par elle en raison de sa religion. Il exige d'être pris en charge par quelqu'un qui partage ses croyances.",
+    theme:'Cas pratique',color:'#1a3a6b',bg:'#e8f0fb',
+    q:"Comment l'hôpital public doit-il gérer cette situation ?",
+    options:[
+      "Il doit toujours satisfaire les demandes religieuses des patients pour respecter leur dignité",
+      "Il peut, dans la mesure du possible, adapter l'organisation des soins, mais ne peut pas démettre un agent de ses fonctions pour un motif religieux",
+      "Il doit renvoyer immédiatement le patient vers un établissement privé",
+      "Il est obligé d'accéder à la demande du patient car la liberté religieuse prime dans les hôpitaux"
+    ],
+    correct:1,
+    explanation:"L'hôpital public peut chercher à accommoder raisonnablement le patient, mais ne peut pas désorganiser le service ni écarter un soignant de ses fonctions pour des raisons religieuses. Le principe de continuité du service public prime."
+  },
+  {
+    type:'case',
+    persona:'M. Ahmed Bensalem',
+    scenario:"M. Ahmed Bensalem vient d'apprendre qu'il a été refusé à un poste pour lequel il était qualifié. L'employeur lui aurait dit qu'il n'embauchait pas de personnes portant des prénoms à consonance étrangère. M. Bensalem pense être victime de discrimination.",
+    theme:'Cas pratique',color:'#1a3a6b',bg:'#e8f0fb',
+    q:"Quels recours M. Bensalem peut-il exercer ?",
+    options:[
+      "Aucun, un employeur est libre de choisir ses employés",
+      "Il peut saisir le Défenseur des droits, porter plainte pour discrimination, et saisir le conseil de prud'hommes",
+      "Il peut uniquement déposer une plainte symbolique sans possibilité de réparation",
+      "Il peut contester uniquement si l'employeur est une entreprise publique"
+    ],
+    correct:1,
+    explanation:"La discrimination à l'embauche est un délit en France. M. Bensalem peut saisir le Défenseur des droits (autorité indépendante), porter plainte au pénal et engager une action aux prud'hommes pour obtenir réparation. La discrimination fondée sur l'origine est explicitement interdite."
+  },
+  {
+    type:'case',
+    persona:'Mme Nadia Lemaire',
+    scenario:"Mme Nadia Lemaire, fonctionnaire dans une mairie, souhaite participer à des réunions politiques en portant un badge en faveur d'un parti politique pendant ses heures de travail.",
+    theme:'Cas pratique',color:'#1a3a6b',bg:'#e8f0fb',
+    q:"Mme Lemaire peut-elle afficher son appartenance politique dans l'exercice de ses fonctions ?",
+    options:[
+      "Oui, la liberté d'expression protège ses opinions politiques en toutes circonstances",
+      "Non, les agents du service public doivent respecter le devoir de neutralité et ne pas afficher d'opinions politiques dans l'exercice de leurs fonctions",
+      "Oui, uniquement si elle est en contact avec des élus et non avec des usagers",
+      "Cela dépend du règlement intérieur de chaque commune"
+    ],
+    correct:1,
+    explanation:"Le devoir de neutralité s'impose à tous les agents du service public. Ils ne peuvent pas afficher leurs opinions politiques, religieuses ou syndicales pendant l'exercice de leurs fonctions, afin de garantir l'égalité de traitement de tous les usagers."
+  },
+
+  // ── KNOWLEDGE CHECK (28) ─────────────────────────────────
+
+  {
+    type:'knowledge',
+    theme:'Principes et valeurs',color:'#1a3a6b',bg:'#e8f0fb',
+    q:"Quelle est la journée officielle de la laïcité en France ?",
+    options:["Le 14 juillet","Le 9 décembre","Le 1er novembre","Le 21 septembre"],
+    correct:1,
+    explanation:"Le 9 décembre est la journée de la laïcité, anniversaire de la loi de séparation des Églises et de l'État du 9 décembre 1905."
+  },
+  {
+    type:'knowledge',
+    theme:'Principes et valeurs',color:'#1a3a6b',bg:'#e8f0fb',
+    q:"Que symbolise le bonnet phrygien porté par Marianne ?",
+    options:["La puissance militaire de la France","La liberté et la République","L'unité du peuple français","La sagesse et la justice"],
+    correct:1,
+    explanation:"Le bonnet phrygien est un symbole de liberté, hérité de l'Antiquité. Il était porté par les esclaves affranchis à Rome. Marianne, symbole de la République, le porte pour incarner la liberté conquise lors de la Révolution."
+  },
+  {
+    type:'knowledge',
+    theme:'Institutions',color:'#1e7a4a',bg:'#eaf5ee',
+    q:"Combien de députés composent l'Assemblée nationale française ?",
+    options:["348","577","705","435"],
+    correct:1,
+    explanation:"L'Assemblée nationale est composée de 577 députés élus au suffrage universel direct pour 5 ans. Les sénateurs, eux, sont 348 et élus pour 6 ans au suffrage indirect."
+  },
+  {
+    type:'knowledge',
+    theme:'Institutions',color:'#1e7a4a',bg:'#eaf5ee',
+    q:"Quel est le rôle du Conseil constitutionnel en France ?",
+    options:["Il juge les crimes les plus graves","Il veille à la conformité des lois avec la Constitution et contrôle la régularité des élections","Il coordonne les préfets dans les régions","Il gère les relations entre le gouvernement et le Parlement"],
+    correct:1,
+    explanation:"Le Conseil constitutionnel est le gardien de la Constitution. Il vérifie que les lois votées respectent la Constitution et tranche les litiges électoraux. Il est composé de 9 membres nommés pour 9 ans."
+  },
+  {
+    type:'knowledge',
+    theme:'Institutions',color:'#1e7a4a',bg:'#eaf5ee',
+    q:"Où siège le Parlement européen pour ses séances plénières ?",
+    options:["À Bruxelles","À Francfort","À Strasbourg","À Luxembourg"],
+    correct:2,
+    explanation:"Le Parlement européen tient ses séances plénières à Strasbourg (France). Ses commissions siègent à Bruxelles et son secrétariat est à Luxembourg."
+  },
+  {
+    type:'knowledge',
+    theme:'Institutions',color:'#1e7a4a',bg:'#eaf5ee',
+    q:"Quel traité a créé la Communauté Économique Européenne (CEE) en 1957 ?",
+    options:["Le Traité de Paris","Le Traité de Rome","Le Traité de Maastricht","Le Traité de Lisbonne"],
+    correct:1,
+    explanation:"Le Traité de Rome du 25 mars 1957 a créé la Communauté Économique Européenne (CEE), qui deviendra l'Union européenne avec le Traité de Maastricht en 1992."
+  },
+  {
+    type:'knowledge',
+    theme:'Droits et devoirs',color:'#b05c00',bg:'#fef4e6',
+    q:"En France, à partir de quel âge la majorité civile est-elle fixée ?",
+    options:["16 ans","17 ans","18 ans","21 ans"],
+    correct:2,
+    explanation:"La majorité civile en France est fixée à 18 ans depuis la loi du 5 juillet 1974. Elle permet d'exercer pleinement ses droits civiques (voter, signer des contrats, etc.) et d'être pénalement responsable comme un adulte."
+  },
+  {
+    type:'knowledge',
+    theme:'Droits et devoirs',color:'#b05c00',bg:'#fef4e6',
+    q:"Qu'est-ce que la présomption d'innocence ?",
+    options:["Un accusé est considéré coupable jusqu'à ce qu'il prouve son innocence","Toute personne est considérée innocente jusqu'à ce que sa culpabilité soit légalement établie par un tribunal","La police peut détenir une personne sans charge pendant 72 heures","Un principe réservé aux mineurs délinquants"],
+    correct:1,
+    explanation:"La présomption d'innocence est un principe fondamental : toute personne accusée est innocente jusqu'à ce qu'un tribunal ait établi sa culpabilité de manière définitive. C'est un droit fondamental garanti par la Constitution et la Convention européenne des droits de l'homme."
+  },
+  {
+    type:'knowledge',
+    theme:'Droits et devoirs',color:'#b05c00',bg:'#fef4e6',
+    q:"Le droit de grève en France est :",
+    options:["Interdit dans tous les services publics","Un droit constitutionnel encadré par la loi, pouvant être limité dans certains services essentiels","Réservé aux salariés du secteur privé uniquement","Autorisé uniquement si une majorité de travailleurs vote pour"],
+    correct:1,
+    explanation:"Le droit de grève est inscrit dans le préambule de la Constitution de 1946, incorporé dans la Constitution de 1958. Il peut être encadré dans certains services essentiels (transports, santé...) par des règles de service minimum."
+  },
+  {
+    type:'knowledge',
+    theme:'Droits et devoirs',color:'#b05c00',bg:'#fef4e6',
+    q:"Quel est le numéro national d'aide aux victimes de violences conjugales ?",
+    options:["Le 15","Le 115","Le 3919","Le 39 39"],
+    correct:2,
+    explanation:"Le 3919 (numéro national de référence violences femmes) est disponible 24h/24 pour les victimes, leurs proches et les professionnels. Il offre écoute, information et orientation."
+  },
+  {
+    type:'knowledge',
+    theme:'Droits et devoirs',color:'#b05c00',bg:'#fef4e6',
+    q:"La PMA (Procréation Médicalement Assistée) en France est accessible depuis 2021 :",
+    options:["Uniquement aux couples hétérosexuels mariés","Aux couples hétérosexuels et homosexuels, ainsi qu'aux femmes seules","Uniquement aux couples stériles médicalement diagnostiqués","Aux personnes de moins de 40 ans exclusivement"],
+    correct:1,
+    explanation:"La loi de bioéthique de 2021 a étendu la PMA aux couples de femmes et aux femmes seules, en plus des couples hétérosexuels. C'est une évolution majeure du droit à la procréation en France."
+  },
+  {
+    type:'knowledge',
+    theme:'Droits et devoirs',color:'#b05c00',bg:'#fef4e6',
+    q:"Payer ses impôts en France est :",
+    options:["Une démarche volontaire encouragée par l'État","Une obligation légale pour tout résident fiscal en France","Obligatoire uniquement pour les personnes gagnant plus de 20 000 € par an","Optionnel pour les étrangers en situation régulière"],
+    correct:1,
+    explanation:"Le paiement des impôts est une obligation légale pour tout résident fiscal en France, qu'il soit français ou étranger. C'est aussi un devoir civique : les impôts financent les services publics dont bénéficient tous les résidents."
+  },
+  {
+    type:'knowledge',
+    theme:'Histoire',color:'#4a2d8f',bg:'#f0ecfc',
+    q:"Que commémore le 8 mai en France ?",
+    options:["L'armistice de la Première Guerre mondiale","La libération de Paris en 1944","La victoire des Alliés et la fin de la Seconde Guerre mondiale en Europe","Le Débarquement en Normandie"],
+    correct:2,
+    explanation:"Le 8 mai 1945 marque la capitulation de l'Allemagne nazie et la fin de la Seconde Guerre mondiale en Europe. C'est un jour férié en France pour commémorer cette victoire. L'armistice de 1918 est commémoré le 11 novembre."
+  },
+  {
+    type:'knowledge',
+    theme:'Histoire',color:'#4a2d8f',bg:'#f0ecfc',
+    q:"La Ve République française a été fondée en :",
+    options:["1944","1946","1958","1962"],
+    correct:2,
+    explanation:"La Ve République a été fondée en 1958 avec l'adoption de la nouvelle Constitution par référendum (le 28 septembre 1958), à l'initiative du général de Gaulle, en réponse à la crise algérienne."
+  },
+  {
+    type:'knowledge',
+    theme:'Histoire',color:'#4a2d8f',bg:'#f0ecfc',
+    q:"Qui était Jean Moulin ?",
+    options:["Un général de la Première Guerre mondiale","Un résistant, chef du Conseil National de la Résistance, mort sous la torture en 1943","Le fondateur de la Ve République","Un philosophe des Lumières du XVIIIe siècle"],
+    correct:1,
+    explanation:"Jean Moulin était le principal coordinateur de la Résistance française sous l'Occupation. Nommé par de Gaulle, il a uni les différents mouvements de résistance. Arrêté par la Gestapo, il est mort sous la torture en 1943. Ses cendres ont été transférées au Panthéon en 1964."
+  },
+  {
+    type:'knowledge',
+    theme:'Histoire',color:'#4a2d8f',bg:'#f0ecfc',
+    q:"En quelle année l'euro est-il entré en circulation sous forme de billets et pièces en France ?",
+    options:["1999","2000","2002","2004"],
+    correct:2,
+    explanation:"L'euro est devenu la monnaie officielle comptable en 1999, mais les billets et pièces en euros ont circulé à partir du 1er janvier 2002, remplaçant le franc français."
+  },
+  {
+    type:'knowledge',
+    theme:'Histoire',color:'#4a2d8f',bg:'#f0ecfc',
+    q:"Simone Veil est surtout connue pour :",
+    options:["Avoir écrit le Deuxième Sexe et théorisé le féminisme","Avoir défendu et fait voter la loi légalisant l'IVG en 1975","Avoir dirigé la Résistance française depuis Londres","Avoir été la première femme élue à l'Académie française"],
+    correct:1,
+    explanation:"Simone Veil, alors ministre de la Santé, a défendu avec courage devant l'Assemblée nationale la loi autorisant l'IVG, adoptée en 1975. Elle a aussi présidé le Parlement européen. Ses cendres ont rejoint le Panthéon en 2018."
+  },
+  {
+    type:'knowledge',
+    theme:'Géographie',color:'#0d5c52',bg:'#e4f4f1',
+    q:"Combien y a-t-il de régions en France métropolitaine depuis 2016 ?",
+    options:["18","13","22","8"],
+    correct:1,
+    explanation:"Depuis la réforme territoriale de 2016, la France métropolitaine est divisée en 13 régions (au lieu de 22 auparavant). En ajoutant les 5 régions d'outre-mer, la France compte 18 régions au total."
+  },
+  {
+    type:'knowledge',
+    theme:'Géographie',color:'#0d5c52',bg:'#e4f4f1',
+    q:"Quel est le 101e département français, créé en 2011 ?",
+    options:["La Guyane","La Martinique","Mayotte","La Réunion"],
+    correct:2,
+    explanation:"Mayotte est devenue le 101e département français le 31 mars 2011, après un référendum favorable en 2009. Elle est située dans l'océan Indien, entre Madagascar et le Mozambique."
+  },
+  {
+    type:'knowledge',
+    theme:'Géographie',color:'#0d5c52',bg:'#e4f4f1',
+    q:"La France est la première destination touristique mondiale. Combien de visiteurs étrangers accueille-t-elle environ par an ?",
+    options:["50 millions","75 millions","100 millions","130 millions"],
+    correct:2,
+    explanation:"La France accueille environ 100 millions de visiteurs étrangers par an, ce qui en fait la première destination touristique mondiale. Paris, le Mont-Saint-Michel, la Côte d'Azur et les châteaux de la Loire sont parmi les sites les plus visités."
+  },
+  {
+    type:'knowledge',
+    theme:'Culture',color:'#0d5c52',bg:'#e4f4f1',
+    q:"Joséphine Baker a été la première femme noire à entrer au Panthéon. Pour quelle raison principale ?",
+    options:["Pour son oeuvre artistique en tant que danseuse et chanteuse","Pour son engagement dans la Résistance française pendant la Seconde Guerre mondiale et son combat pour les droits civiques","Pour avoir été la première femme africaine-américaine à devenir citoyenne française","Pour sa carrière diplomatique au service de la France"],
+    correct:1,
+    explanation:"Joséphine Baker est entrée au Panthéon en 2021, principalement pour son engagement dans la Résistance française (elle était agent du contre-espionnage) et son combat pour les droits civiques. Sa carrière artistique était un moyen d'action et de visibilité."
+  },
+  {
+    type:'knowledge',
+    theme:'Vie en société',color:'#9b3220',bg:'#fbeae7',
+    q:"En France, le mariage civil peut être célébré :",
+    options:["Uniquement par un prêtre ou un imam agréé par l'État","Uniquement par le maire ou son représentant dans une mairie","Par tout officier de l'état civil, y compris à domicile si nécessaire","Par un notaire dans son office"],
+    correct:1,
+    explanation:"En France, seul le mariage civil célébré devant le maire (ou son délégué) dans une mairie a une valeur légale. Le mariage religieux peut suivre mais n'a aucun effet juridique."
+  },
+  {
+    type:'knowledge',
+    theme:'Vie en société',color:'#9b3220',bg:'#fbeae7',
+    q:"Quel est le rôle du médecin traitant dans le système de santé français ?",
+    options:["Il est facultatif et sert uniquement pour les maladies chroniques","Il est le pivot du parcours de soins : on le consulte en premier, il coordonne les spécialistes","Il peut uniquement prescrire des médicaments, pas orienter vers des spécialistes","Il remplace les urgences pour les cas graves"],
+    correct:1,
+    explanation:"Le médecin traitant est le premier interlocuteur médical. Il coordonne le parcours de soins, adresse le patient aux spécialistes et assure le suivi global. Consulter un spécialiste sans passer par lui entraîne un moindre remboursement."
+  },
+  {
+    type:'knowledge',
+    theme:'Vie en société',color:'#9b3220',bg:'#fbeae7',
+    q:"Depuis le 1er juillet 2021, quelle est la durée du congé paternité en France ?",
+    options:["14 jours dont 3 obligatoires","28 jours dont 7 obligatoires","21 jours entièrement facultatifs","10 jours obligatoires"],
+    correct:1,
+    explanation:"Depuis le 1er juillet 2021, le congé paternité est de 28 jours calendaires (ou 32 en cas de naissances multiples), dont 7 jours immédiatement après la naissance sont obligatoires. C'est une avancée importante pour l'égalité parentale."
+  },
+  {
+    type:'knowledge',
+    theme:'Vie en société',color:'#9b3220',bg:'#fbeae7',
+    q:"Quelle aide juridique permet à une personne sans ressources suffisantes d'être représentée par un avocat ?",
+    options:["Le SAMU social","L'aide juridictionnelle","L'assistance sociale judiciaire","Le Défenseur des droits"],
+    correct:1,
+    explanation:"L'aide juridictionnelle est une prise en charge par l'État des frais d'avocat et de justice pour les personnes dont les revenus sont insuffisants. Elle peut être totale ou partielle selon les ressources."
+  },
+  {
+    type:'knowledge',
+    theme:'Vie en société',color:'#9b3220',bg:'#fbeae7',
+    q:"Qu'est-ce que le SMIC ?",
+    options:["Le salaire médian interprofessionnel calculé chaque trimestre","Le Salaire Minimum Interprofessionnel de Croissance, plancher légal de rémunération révisé chaque année","Un système de cotisation minimum pour la retraite","Une aide financière pour les travailleurs précaires"],
+    correct:1,
+    explanation:"Le SMIC (Salaire Minimum Interprofessionnel de Croissance) est le salaire horaire minimum légal en dessous duquel aucun employeur ne peut rémunérer un salarié. Il est revalorisé au moins une fois par an, le 1er janvier."
+  },
+  {
+    type:'knowledge',
+    theme:'Droits et devoirs',color:'#b05c00',bg:'#fef4e6',
+    q:"Travailler 'au noir' (sans déclaration) en France est :",
+    options:["Toléré pour les petits travaux ponctuels","Légal si le montant reste inférieur à 1 000 €","Illégal pour l'employeur et l'employé, et passible de sanctions pénales et financières","Légal si les deux parties sont d'accord"],
+    correct:2,
+    explanation:"Le travail dissimulé (travail 'au noir') est illégal pour l'employeur et le travailleur. Il prive le salarié de protections sociales (chômage, retraite, maladie) et est passible de lourdes sanctions : amendes et emprisonnement."
+  },
+  {
+    type:'knowledge',
+    theme:'Institutions',color:'#1e7a4a',bg:'#eaf5ee',
+    q:"Qu'est-ce que le suffrage universel direct ?",
+    options:["Un vote réservé aux personnes ayant un niveau d'éducation minimal","Un mode d'élection où les citoyens élisent directement leurs représentants sans intermédiaire","Un système où les élus locaux votent pour désigner les représentants nationaux","Un vote par correspondance ouvert à tous"],
+    correct:1,
+    explanation:"Le suffrage universel direct signifie que les citoyens votent eux-mêmes pour élire leurs représentants. En France, le président et les députés sont élus ainsi. Les sénateurs, eux, sont élus au suffrage indirect (par des grands électeurs)."
+  },
+  {
+    type:'knowledge',
+    theme:'Principes et valeurs',color:'#1a3a6b',bg:'#e8f0fb',
+    q:"La France reconnaît officiellement combien de langues régionales ?",
+    options:["Aucune, le français est la seule langue de la République","Environ 75 langues régionales reconnues par rapport au patrimoine culturel","3 langues régionales : le breton, l'alsacien et le basque","5 langues officielles en dehors du français"],
+    correct:1,
+    explanation:"La France reconnaît environ 75 langues régionales comme faisant partie du patrimoine culturel (rapport Cerquiglini de 1999). Cependant, la Constitution stipule que le français est la seule langue officielle de la République."
+  }
+];
+
+// ── SHUFFLE & PREP ────────────────────────────────────────────
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const QUESTIONS = RAW.map(q => {
+  const opts = q.options.map((o, i) => ({ text: o, isCorrect: i === q.correct }));
+  const sh = shuffle(opts);
+  return { ...q, options: sh.map(o => o.text), correct: sh.findIndex(o => o.isCorrect) };
+});
+
+// ── STATE ─────────────────────────────────────────────────────
+let current = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+let answered = new Array(QUESTIONS.length).fill(false);
+let phase = 'exam';
+let secondsLeft = 45 * 60;
+let timerInterval;
+
+// ── TIMER ─────────────────────────────────────────────────────
+function startTimer() {
+  timerInterval = setInterval(() => {
+    secondsLeft--;
+    updateTimerDisplay();
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      showTimeUp();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+  const s = String(secondsLeft % 60).padStart(2, '0');
+  const el = document.getElementById('timer');
+  if (!el) return;
+  el.textContent = m + ':' + s;
+  el.className = 'timer ' + (secondsLeft <= 300 ? 'urgent' : 'normal');
+}
+
+function showTimeUp() {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML = `
+    <div class="modal">
+      <div class="modal-icon">⏰</div>
+      <h2>Temps écoulé !</h2>
+      <p>Les 45 minutes sont terminées. Votre résultat sera calculé avec les réponses déjà données.</p>
+      <button class="btn primary" onclick="this.closest('.modal-overlay').remove();showResults();" style="width:100%;padding:12px;">
+        Voir mes résultats
+      </button>
+    </div>`;
+  document.body.appendChild(overlay);
+}
+
+// ── RENDER ────────────────────────────────────────────────────
+function render() {
+  const app = document.getElementById('app');
+  if (phase === 'exam') renderExam(app);
+  else renderResults(app);
+}
+
+function renderExam(app) {
+  const q = QUESTIONS[current];
+  const total = QUESTIONS.length;
+  const answeredCount = answered.filter(Boolean).length;
+  const correctCount = answers.filter((a, i) => answered[i] && a === QUESTIONS[i].correct).length;
+
+  // dots
+  const caseCount = QUESTIONS.filter(x => x.type === 'case').length;
+  const dots = QUESTIONS.map((qd, i) => {
+    let cls = 'q-dot';
+    if (qd.type === 'case') cls += ' case-dot';
+    if (i === current) cls += ' active';
+    else if (answered[i]) cls += (answers[i] === QUESTIONS[i].correct ? ' correct-dot' : ' wrong-dot');
+    else if (answers[i] !== null) cls += ' answered';
+    const label = qd.type === 'case' ? 'C' + (i + 1) : (i + 1);
+    return `<div class="${cls}" onclick="jumpTo(${i})" title="${qd.type === 'case' ? 'Cas pratique ' + (i+1) : 'Question ' + (i+1)}">${label}</div>`;
+  }).join('');
+
+  // case banner
+  const caseBanner = q.type === 'case' ? `
+    <div class="case-banner">
+      <div class="case-tag">Cas pratique</div>
+      <div class="case-title">${q.persona}</div>
+      <div class="case-scenario">${q.scenario}</div>
+    </div>` : '';
+
+  // options
+  const optsHTML = q.options.map((opt, i) => {
+    let cls = 'opt';
+    if (answered[current]) {
+      cls += ' locked';
+      if (i === q.correct) cls += ' show-correct';
+      else if (i === answers[current]) cls += ' wrong';
+    } else {
+      if (answers[current] === i) cls += ' selected';
+    }
+    const onclick = answered[current] ? '' : `onclick="selectOpt(${i})"`;
+    return `<div class="${cls}" ${onclick}>
+      <div class="opt-letter">${String.fromCharCode(65 + i)}</div>
+      <div class="opt-text">${opt}</div>
+    </div>`;
+  }).join('');
+
+  const feedbackHTML = answered[current]
+    ? `<div class="feedback ${answers[current] === q.correct ? 'fb-correct' : 'fb-wrong'} show">
+        <strong>${answers[current] === q.correct ? '✓ Correct !' : '✗ Incorrect.'}</strong> ${q.explanation}
+      </div>` : '';
+
+  const validateBtn = !answered[current] && answers[current] !== null
+    ? `<button class="btn primary" onclick="validate()">Valider ma réponse</button>` : '';
+
+  const nextBtn = current < total - 1
+    ? `<button class="btn ${answered[current] ? 'primary' : ''}" onclick="go(1)">Suivant →</button>`
+    : (answeredCount === total ? `<button class="btn success" onclick="showResults()">Voir mes résultats</button>` : '');
+
+  const finishBtn = answeredCount === total && current < total - 1
+    ? `<div style="text-align:center;margin-top:1rem;">
+        <button class="btn success" onclick="showResults()">Terminer — Voir les résultats</button>
+       </div>` : '';
+
+  // section label
+  const caseQs = QUESTIONS.filter(x => x.type === 'case');
+  const knowQs = QUESTIONS.filter(x => x.type === 'knowledge');
+  const caseIdx = caseQs.indexOf(q);
+  const knowIdx = knowQs.indexOf(q);
+  let sectionLbl = '';
+  if (q.type === 'case' && caseIdx === 0) sectionLbl = `<div class="section-label">Cas pratiques (${caseQs.length})</div>`;
+  if (q.type === 'knowledge' && knowIdx === 0) sectionLbl = `<div class="section-label">Questions de connaissance (${knowQs.length})</div>`;
+
+  app.innerHTML = `
+    <div class="stats">
+      <div class="stat"><div class="stat-val">${current + 1}/${total}</div><div class="stat-lbl">Question</div></div>
+      <div class="stat"><div class="stat-val">${answeredCount}</div><div class="stat-lbl">Répondues</div></div>
+      <div class="stat"><div class="stat-val">${correctCount}</div><div class="stat-lbl">Correctes</div></div>
+      <div class="stat"><div class="stat-val">${Math.round((answeredCount / total) * 100)}%</div><div class="stat-lbl">Avancement</div></div>
+    </div>
+    <div class="progress-row">
+      <div class="progress-bar"><div class="progress-fill" style="width:${(answeredCount / total) * 100}%"></div></div>
+      <div class="progress-text">${answeredCount}/${total}</div>
+    </div>
+    <div class="q-nav">${dots}</div>
+    ${sectionLbl}
+    <div class="q-card">
+      ${caseBanner}
+      <div class="q-num">Question ${current + 1} sur ${total}</div>
+      ${q.type === 'knowledge' ? `<div class="theme-pill" style="background:${q.bg};color:${q.color};">${q.theme}</div>` : ''}
+      <div class="q-text">${q.q}</div>
+      <div class="options">${optsHTML}</div>
+      ${feedbackHTML}
+    </div>
+    <div class="nav">
+      <button class="btn" onclick="go(-1)" ${current === 0 ? 'disabled' : ''}>← Précédent</button>
+      <div style="display:flex;gap:8px;">${validateBtn}${nextBtn}</div>
+    </div>
+    ${finishBtn}
+  `;
+}
+
+function renderResults(app) {
+  clearInterval(timerInterval);
+  const total = QUESTIONS.length;
+  const correct = answers.filter((a, i) => a === QUESTIONS[i].correct).length;
+  const pct = Math.round((correct / total) * 100);
+  const pass = pct >= 50;
+
+  const elapsed = 45 * 60 - secondsLeft;
+  const em = String(Math.floor(elapsed / 60)).padStart(2, '0');
+  const es = String(elapsed % 60).padStart(2, '0');
+
+  // case vs knowledge scores
+  const caseCorrect = QUESTIONS.filter((q, i) => q.type === 'case' && answers[i] === q.correct).length;
+  const caseTotal = QUESTIONS.filter(q => q.type === 'case').length;
+  const knowCorrect = QUESTIONS.filter((q, i) => q.type === 'knowledge' && answers[i] === q.correct).length;
+  const knowTotal = QUESTIONS.filter(q => q.type === 'knowledge').length;
+
+  const themeScores = {};
+  QUESTIONS.forEach((q, i) => {
+    const key = q.type === 'case' ? 'Cas pratiques' : q.theme;
+    const col = q.type === 'case' ? '#1a3a6b' : q.color;
+    const bg = q.type === 'case' ? '#e8f0fb' : q.bg;
+    if (!themeScores[key]) themeScores[key] = { correct: 0, total: 0, color: col, bg };
+    themeScores[key].total++;
+    if (answers[i] === q.correct) themeScores[key].correct++;
+  });
+
+  const themeHTML = Object.entries(themeScores).map(([t, s]) => {
+    const pctT = Math.round((s.correct / s.total) * 100);
+    return `<div class="theme-score-card">
+      <div class="ts-dot" style="background:${s.color};"></div>
+      <div class="ts-info">
+        <div class="ts-name">${t}</div>
+        <div class="ts-score">${s.correct}/${s.total} <span style="font-size:13px;color:#888;font-weight:400;">(${pctT}%)</span></div>
+        <div class="ts-bar"><div class="ts-fill" style="width:${pctT}%;background:${s.color};"></div></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const caseQs = QUESTIONS.filter(q => q.type === 'case');
+  const knowQs = QUESTIONS.filter(q => q.type === 'knowledge');
+
+  const renderReviewGroup = (qs, label) => {
+    const items = qs.map((q) => {
+      const i = QUESTIONS.indexOf(q);
+      const isCorrect = answers[i] === q.correct;
+      const userAns = answers[i] !== null ? q.options[answers[i]] : 'Sans réponse';
+      const caseMeta = q.type === 'case' ? `<div style="font-size:11px;font-family:'Syne',sans-serif;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">${q.persona}</div>` : '';
+      return `<div class="review-item ${isCorrect ? 'r-correct' : 'r-wrong'}">
+        ${caseMeta}
+        <div class="review-q">${i + 1}. ${q.q}</div>
+        <div class="review-a">
+          ${!isCorrect ? `<span class="ra-wrong">Votre réponse : ${userAns}</span><br>` : ''}
+          <span class="ra-correct">Bonne réponse : ${q.options[q.correct]}</span>
+        </div>
+      </div>`;
+    }).join('');
+    return `<h3>${label}</h3>${items}`;
+  };
+
+  app.innerHTML = `
+    <div class="results">
+      <div class="results-header">
+        <div class="score-ring">
+          <div class="score-num">${correct}/${total}</div>
+          <div class="score-denom">${pct}%</div>
+        </div>
+        <div class="results-title">${pass ? 'Bonne préparation !' : 'Continuez à réviser !'}</div>
+        <div class="results-sub">${correct} bonnes réponses · Cas pratiques ${caseCorrect}/${caseTotal} · Connaissances ${knowCorrect}/${knowTotal} · Temps : ${em}:${es}</div>
+      </div>
+      <div class="theme-scores">${themeHTML}</div>
+      <div class="review-section">
+        ${renderReviewGroup(caseQs, `Cas pratiques — ${caseCorrect}/${caseTotal} corrects`)}
+        ${renderReviewGroup(knowQs, `Questions de connaissance — ${knowCorrect}/${knowTotal} corrects`)}
+      </div>
+      <div class="restart-row">
+        <button class="btn primary" onclick="restart()" style="padding:12px 36px;font-size:14px;">
+          Recommencer l'examen
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+// ── ACTIONS ───────────────────────────────────────────────────
+function selectOpt(i) { if (answered[current]) return; answers[current] = i; render(); }
+function validate() { if (answers[current] === null || answered[current]) return; answered[current] = true; render(); }
+function go(dir) { current = Math.max(0, Math.min(QUESTIONS.length - 1, current + dir)); render(); }
+function jumpTo(i) { current = i; render(); }
+function showResults() { phase = 'results'; render(); }
+function restart() {
+  current = 0;
+  answers = new Array(QUESTIONS.length).fill(null);
+  answered = new Array(QUESTIONS.length).fill(false);
+  phase = 'exam';
+  secondsLeft = 45 * 60;
+  clearInterval(timerInterval);
+  startTimer();
+  render();
+}
+
+startTimer();
+render();
+</script>
+</body>
+</html>
